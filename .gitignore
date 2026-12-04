@@ -124,3 +124,7 @@ CLAUDE.original.md
 .windsurf/
 .cody/
 .copilot/
+
+# Companion stub launchers (#4848) build output
+companion_apps/*/out/
+companion_apps/*/work/
