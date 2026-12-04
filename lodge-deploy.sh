@@ -129,9 +129,12 @@ if [[ $SKIP_DB -eq 0 ]]; then
   adb -s "$BOX" shell am force-stop "$PKG"
   sleep 1
   adb -s "$BOX" shell "rm -f /data/data/$PKG/app_flutter/db.sqlite-wal /data/data/$PKG/app_flutter/db.sqlite-shm"
+  adb -s "$BOX" shell "mkdir -p /data/data/$PKG/app_flutter"
   adb -s "$BOX" push "$DB_SRC" "/data/data/$PKG/app_flutter/db.sqlite"
   PKG_UID=$(adb -s "$BOX" shell "stat -c '%u' /data/data/$PKG" | tr -d '\r')
-  adb -s "$BOX" shell "chown $PKG_UID:$PKG_UID /data/data/$PKG/app_flutter/db.sqlite"
+  # Chown the directory too: adb push as root leaves it owned by root,
+  # and the app process (u0_a86) can't create WAL files in a root-owned dir.
+  adb -s "$BOX" shell "chown $PKG_UID:$PKG_UID /data/data/$PKG/app_flutter /data/data/$PKG/app_flutter/db.sqlite"
   rm -f "$DB_SRC"
 fi
 
