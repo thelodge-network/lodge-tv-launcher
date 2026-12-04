@@ -4,14 +4,20 @@ import 'package:flauncher/widgets/settings/notifications_panel.dart';
 import 'package:flauncher/providers/tv_inputs_service.dart';
 import 'package:flauncher/providers/notifications_service.dart';
 import 'package:flauncher/providers/settings_service.dart';
-import 'package:flauncher/providers/weather_service.dart';
 import 'package:flutter/material.dart';
+import 'package:ha_info_strip/ha_info_strip.dart';
 import 'package:provider/provider.dart';
 
 import 'daily_data_usage_widget.dart';
-import 'date_time_widget.dart';
 import 'network_widget.dart';
-import 'weather_status_bar_widget.dart';
+
+// HA connection details injected at build time via --dart-define.
+// CI passes HA_URL and HA_TOKEN as GitHub Secrets (card #4850 minted the token).
+// Falls back to Lodge HA defaults so a debug build still compiles.
+const _haConfig = HaConfig(
+  baseUrl: String.fromEnvironment('HA_URL', defaultValue: 'http://10.0.100.10:8123'),
+  token: String.fromEnvironment('HA_TOKEN', defaultValue: ''),
+);
 
 /// Status bar height: just the 36dp icon button / pill (default toolbar is 56dp).
 const double _kStatusBarHeight = 36;
@@ -35,12 +41,10 @@ class FocusAwareAppBarState extends State<FocusAwareAppBar>
   late FocusNode _settingsFocusNode;
   late FocusNode _inputsFocusNode;
   late FocusNode _notificationsFocusNode;
-  late FocusNode _weatherFocusNode;
 
   FocusNode get settingsFocusNode => _settingsFocusNode;
   FocusNode get inputsFocusNode => _inputsFocusNode;
   FocusNode get notificationsFocusNode => _notificationsFocusNode;
-  FocusNode get weatherFocusNode => _weatherFocusNode;
 
   @override
   void initState() {
@@ -48,7 +52,6 @@ class FocusAwareAppBarState extends State<FocusAwareAppBar>
     _settingsFocusNode = FocusNode();
     _inputsFocusNode = FocusNode();
     _notificationsFocusNode = FocusNode();
-    _weatherFocusNode = FocusNode();
   }
 
   @override
@@ -56,7 +59,6 @@ class FocusAwareAppBarState extends State<FocusAwareAppBar>
     _settingsFocusNode.dispose();
     _inputsFocusNode.dispose();
     _notificationsFocusNode.dispose();
-    _weatherFocusNode.dispose();
     super.dispose();
   }
 
@@ -202,96 +204,11 @@ class FocusAwareAppBarState extends State<FocusAwareAppBar>
               ),
             ],
           ),
-          // Right side: Weather and Date/Time
+          // Right side: Lodge HA info strip (temp + time/date + Wild score)
           actions: [
             Padding(
               padding: const EdgeInsets.only(left: 16, right: 32),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Consumer<WeatherService>(
-                    builder: (context, weatherService, _) {
-                      return Selector<SettingsService, bool>(
-                        selector: (_, settings) => settings.showWeatherInStatusBar,
-                        builder: (context, showWeather, _) {
-                          if (showWeather && weatherService.hasWeather) {
-                            return Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                WeatherStatusBarWidget(focusNode: _weatherFocusNode),
-                                const SizedBox(width: 12),
-                              ],
-                            );
-                          }
-                          return const SizedBox.shrink();
-                        },
-                      );
-                    },
-                  ),
-                  Selector<SettingsService,
-                      ({
-                        bool showDateInStatusBar,
-                        bool showTimeInStatusBar,
-                        String dateFormat,
-                        String timeFormat })>(
-                    selector: (context, service) => (
-                    showDateInStatusBar: service.showDateInStatusBar,
-                    showTimeInStatusBar: service.showTimeInStatusBar,
-                    dateFormat: service.dateFormat,
-                    timeFormat: service.timeFormat),
-                    builder: (context, dateTimeSettings, _) {
-                      // Define standard text style
-                      const textStyle = TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w400,
-                        color: Colors.white,
-                        shadows: [
-                          Shadow(color: Colors.black54, offset: Offset(0, 2), blurRadius: 4)
-                        ],
-                      );
-
-                      if (!dateTimeSettings.showDateInStatusBar && !dateTimeSettings.showTimeInStatusBar) {
-                        return const SizedBox.shrink();
-                      }
-
-                      return Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-                        decoration: BoxDecoration(
-                          color: Colors.black.withOpacity(0.3),
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
-                            color: Colors.white.withOpacity(0.12),
-                            width: 1,
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            // Date
-                            if (dateTimeSettings.showDateInStatusBar)
-                              DateTimeWidget(
-                                dateTimeSettings.dateFormat,
-                                key: const Key("statusbar_date"),
-                                textStyle: textStyle,
-                              ),
-                            
-                            if (dateTimeSettings.showDateInStatusBar && dateTimeSettings.showTimeInStatusBar)
-                                const SizedBox(width: 12),
-
-                            // Clock
-                            if (dateTimeSettings.showTimeInStatusBar)
-                              DateTimeWidget(
-                                dateTimeSettings.timeFormat,
-                                key: const Key("statusbar_clock"),
-                                textStyle: textStyle.copyWith(fontWeight: FontWeight.bold),
-                              ),
-                          ],
-                        ),
-                      );
-                    },
-                  ),
-                ],
-              ),
+              child: HaInfoStrip.fromConfig(_haConfig, fontSize: 20),
             ),
           ],
         ),

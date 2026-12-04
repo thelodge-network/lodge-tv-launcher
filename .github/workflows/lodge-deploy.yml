@@ -53,8 +53,12 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          HA_URL: ${{ secrets.HA_URL }}
+          HA_TOKEN: ${{ secrets.HA_TOKEN }}
         run: |
-          flutter build apk --release --split-per-abi --target-platform=android-arm
+          flutter build apk --release --split-per-abi --target-platform=android-arm \
+            --dart-define=HA_URL="${HA_URL:-http://10.0.100.10:8123}" \
+            --dart-define=HA_TOKEN="$HA_TOKEN"
           mv build/app/outputs/flutter-apk/app-armeabi-v7a-release.apk \
              build/app/outputs/flutter-apk/lodge-tv-armeabi-v7a-release.apk
 

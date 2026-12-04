@@ -26,6 +26,9 @@ dependencies:
   pool: ^1.5.2
   share_plus: ^10.0.0
   qr_flutter: ^4.1.0
+  http: ^1.2.0
+  ha_info_strip:
+    path: packages/ha_info_strip
 
 dev_dependencies:
   flutter_test:

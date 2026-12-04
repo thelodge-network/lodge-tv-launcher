@@ -1,0 +1,25 @@
+name: ha_info_strip
+description: >
+  Dark, high-contrast HA info strip (outside temp + time/date, with a live
+  Wild score appended while a game is on) for the Lodge TV launcher. Built
+  for Directus #4850 (lane C of #4848) -- a standalone package so #4848 can
+  vendor it into the forked launcher without this card waiting on the fork.
+version: 0.1.0
+publish_to: "none"
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+  flutter: ">=3.10.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^1.2.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.0
+
+flutter:
+  uses-material-design: true
