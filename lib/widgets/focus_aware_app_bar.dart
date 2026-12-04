@@ -204,11 +204,25 @@ class FocusAwareAppBarState extends State<FocusAwareAppBar>
               ),
             ],
           ),
-          // Right side: Lodge HA info strip (temp + time/date + Wild score)
+          // Right side: Lodge HA info strip (temp + time/date + Wild score).
+          // HaInfoStrip's own Container has fixed vertical padding (14+14=28,
+          // see packages/ha_info_strip) that alone nearly fills this bar's
+          // 36dp toolbarHeight -- a bare fontSize reduction still clipped
+          // the text (#4848, found live on the great-room box 2026-12-04).
+          // FittedBox scales the whole strip (text + its padding) down to
+          // fit instead of clipping it, with no change to the app bar's
+          // overall height or the icons beside it.
           actions: [
             Padding(
               padding: const EdgeInsets.only(left: 16, right: 32),
-              child: HaInfoStrip.fromConfig(_haConfig, fontSize: 20),
+              child: SizedBox(
+                height: _kStatusBarHeight,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.center,
+                  child: HaInfoStrip.fromConfig(_haConfig, fontSize: 20),
+                ),
+              ),
             ),
           ],
         ),
